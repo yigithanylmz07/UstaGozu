@@ -1,5 +1,7 @@
 # UstaGözü — Güvenli Cihaz Bakım ve Arıza Destek Platformu
 
+[Canlı uygulamayı aç](https://ustagozu.streamlit.app/)
+
 **Slogan:** Önce güvenlik, sonra çözüm.
 
 UstaGözü, Han Teknik literatür incelemesi doğrultusunda KondiSofra altyapısı üzerine inşa edilmiş; elektrik, yangın, gaz ve batarya risklerini kod tabanlı kurallarla engelleyen, üretici kullanım kılavuzlarına dayalı (RAG) ve 4 rollü çoklu ajan mimarisine sahip güvenli cihaz bakım asistanıdır.
