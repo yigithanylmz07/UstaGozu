@@ -182,6 +182,8 @@ if state.get("demo") or ("token" in state and db):
             st.badge("Misafir oturumu", icon=":material/person:", color="blue")
         st.space("small")
         st.button("Çıkış yap", key="logout", icon=":material/logout:", on_click=logout, width="stretch")
+        st.space("small")
+        st.caption("UstaGözü yetkili teknik servis yerine geçmez. Duman, gaz kokusu veya kaçak şüphesinde cihaza dokunmayın.")
 
     page = st.navigation(
         [
@@ -198,4 +200,5 @@ try:
 except Problem as error:
     st.warning(str(error), icon=":material/warning:")
 
-st.caption("UstaGözü yetkili teknik servis yerine geçmez. Duman, gaz kokusu veya kaçak şüphesinde cihaza dokunmayın.")
+if not (state.get("demo") or ("token" in state and db)):
+    st.caption("UstaGözü yetkili teknik servis yerine geçmez. Duman, gaz kokusu veya kaçak şüphesinde cihaza dokunmayın.")

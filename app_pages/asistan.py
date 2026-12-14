@@ -38,44 +38,52 @@ def _get_memory() -> DeviceSessionMemory:
 def _reset_conversation() -> None:
     s.messages = []
     s.device_memory = DeviceSessionMemory().to_dict()
+    s.pop("pending_camera_photo", None)
+    s.pop("pending_camera_note", None)
+
+
+@st.dialog("Kamera ile fotoğraf çek")
+def _open_camera_dialog() -> None:
+    st.caption("Yalnızca bu pencere açıkken kamera erişimi kullanılır. Fotoğraf çektikten sonra Gönder'e basın.")
+    shot = st.camera_input("Cihaz fotoğrafı çek", key="dialog_cam_capture")
+    note = st.text_input(
+        "Kısa belirti notu (isteğe bağlı)",
+        placeholder="Örn. Adaptörde ışık yanmıyor",
+        key="dialog_cam_note",
+    )
+    if st.button("Fotoğrafı Gönder", type="primary", icon=":material/send:", disabled=shot is None, width="stretch", key="dialog_cam_send"):
+        s.pending_camera_photo = shot
+        s.pending_camera_note = note.strip() or "Kameradan çekilen cihaz fotoğrafını değerlendirir misin?"
+        st.rerun()
 
 
 st.title("Bakım Rehberi")
-st.caption("Önce güvenlik, sonra çözüm. Fotoğraf, kamera çekimi, kısa video (≤20 sn) veya metinle sorunu anlatın.")
+st.caption("Önce güvenlik, sonra çözüm. Metin, fotoğraf veya kısa video (≤20 sn) ile sorunu anlatın.")
 
 messages: list[dict] = s.setdefault("messages", [])
 memory = _get_memory()
 manual_count = len(load_manuals())
-
 device_label = f"{memory.brand or 'Cihaz seçilmedi'} {memory.model or ''}".strip()
 
-# Üst durum ve aksiyon çubuğu (kamera çekimi dahil)
-camera_photo = None
-camera_note = ""
+# Üstte yalnızca sade durum bilgisi ve sohbet varsa Kaydet/Yeni
 with st.container(horizontal=True, vertical_alignment="center"):
     st.caption(f":material/devices: **{device_label}** · :material/menu_book: {manual_count} kılavuz bölümü")
     st.space("stretch")
-    with st.popover("Kamera", icon=":material/photo_camera:"):
-        st.caption("Tarayıcı kamerasından anlık fotoğraf çekin (video için alttaki + simgesinden Kamera/Video seçebilirsiniz).")
-        cam_shot = st.camera_input("Cihaz fotoğrafı çek", key="cam_capture")
-        cam_desc = st.text_input("Kısa belirti notu (isteğe bağlı)", placeholder="Örn. Fiş takılıyken ışık yanmıyor", key="cam_note")
-        if st.button("Fotoğrafı Gönder", type="primary", icon=":material/send:", disabled=cam_shot is None, width="stretch", key="send_cam_btn"):
-            camera_photo = cam_shot
-            camera_note = cam_desc.strip() or "Kameradan çekilen cihaz fotoğrafını değerlendirir misin?"
-    st.button("Yeni görüşme", icon=":material/add:", key="new_chat_btn", on_click=_reset_conversation)
-    if messages and st.button("Kaydet", icon=":material/save:", key="save_session_btn"):
-        last_resp = next((m["structured"] for m in reversed(messages) if m["role"] == "assistant" and m.get("structured")), {})
-        save(
-            "device_sessions",
-            title=f"{device_label} · {memory.device_type or 'Cihaz'}"[:120],
-            device_type=memory.device_type,
-            brand=memory.brand,
-            model=memory.model,
-            status=last_resp.get("durum", "soru"),
-            risk_level=last_resp.get("risk_seviyesi", "DÜŞÜK"),
-            memory_json=memory.to_dict(),
-        )
-        st.toast("Cihazlarım sayfasına kaydedildi.", icon=":material/check_circle:")
+    if messages:
+        st.button("Yeni görüşme", icon=":material/add:", type="tertiary", key="new_chat_btn", on_click=_reset_conversation)
+        if st.button("Kaydet", icon=":material/save:", type="tertiary", key="save_session_btn"):
+            last_resp = next((m["structured"] for m in reversed(messages) if m["role"] == "assistant" and m.get("structured")), {})
+            save(
+                "device_sessions",
+                title=f"{device_label} · {memory.device_type or 'Cihaz'}"[:120],
+                device_type=memory.device_type,
+                brand=memory.brand,
+                model=memory.model,
+                status=last_resp.get("durum", "soru"),
+                risk_level=last_resp.get("risk_seviyesi", "DÜŞÜK"),
+                memory_json=memory.to_dict(),
+            )
+            st.toast("Cihazlarım sayfasına kaydedildi.", icon=":material/check_circle:")
 
 for msg in messages:
     with st.chat_message(msg["role"]):
@@ -95,9 +103,16 @@ for msg in messages:
             else:
                 st.markdown(msg["content"])
 
+# Alt giriş alanı: Kamera butonu hemen chat kutusunun yanında/üstünde (tıklanmadan kamera açılmaz!)
 followup_slot = st.bottom.empty()
+with st.bottom():
+    with st.container(horizontal=True, vertical_alignment="center"):
+        if st.button("Kamera ile çek", icon=":material/photo_camera:", type="secondary", key="open_cam_btn"):
+            _open_camera_dialog()
+        st.caption("Fotoğraf veya ≤20 sn video için **+** simgesini de kullanabilirsiniz.")
+
 submission = st.chat_input(
-    "Sorunu yazın veya galeri/kameradan fotoğraf/video ekleyin...",
+    "Sorunu yazın veya + ile fotoğraf/video ekleyin...",
     accept_file=True,
     file_type=["png", "jpg", "jpeg", "webp", "mp4", "webm", "mov"],
     submit_mode="stop",
@@ -107,9 +122,9 @@ submission = st.chat_input(
 prompt_text = ""
 uploaded_file = None
 
-if camera_photo is not None:
-    prompt_text = camera_note
-    uploaded_file = camera_photo
+if pending_shot := s.pop("pending_camera_photo", None):
+    prompt_text = s.pop("pending_camera_note", "Kameradan çekilen cihaz fotoğrafını değerlendirir misin?")
+    uploaded_file = pending_shot
 elif submission:
     prompt_text = (submission.text or "").strip()
     if getattr(submission, "files", None):
