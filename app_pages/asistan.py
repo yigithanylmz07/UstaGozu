@@ -105,7 +105,7 @@ for msg in messages:
 
 # Alt giriş alanı: Kamera butonu hemen chat kutusunun yanında/üstünde (tıklanmadan kamera açılmaz!)
 followup_slot = st.bottom.empty()
-with st.bottom():
+with st.bottom:
     with st.container(horizontal=True, vertical_alignment="center"):
         if st.button("Kamera ile çek", icon=":material/photo_camera:", type="secondary", key="open_cam_btn"):
             _open_camera_dialog()
