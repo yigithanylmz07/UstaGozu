@@ -1,4 +1,4 @@
-"""UstaGözü Bakım Asistanı — Çoklu ajan destekli güvenli arıza değerlendirme ekranı."""
+"""UstaGözü Bakım Rehberi — Sade, güvenli ve kılavuz tabanlı arıza yardımı."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ import uuid
 import streamlit as st
 
 from utils.agents import run_agent_pipeline
-from utils.ai import gemini_ready
 from utils.data import save
 from utils.media import MediaError, prepare_uploaded_media
 from utils.rag import load_manuals
@@ -20,7 +19,7 @@ STARTER_SUGGESTIONS = {
     ":material/vacuum: Dyson V11 az çekiyor": "Dyson V11 süpürgem çalışıyor ama az çekiyor.",
     ":material/local_laundry_service: Bosch çamaşır su boşaltmıyor": "Bosch WGA142X0TR çamaşır makinesi suyu boşaltmıyor.",
     ":material/water_heater: Arçelik kombi basınç düşük": "Arçelik Atria kombimde basınç düşük uyarısı var, ısıtmıyor.",
-    ":material/warning: Cihazdan yanık kokusu geliyor": "Cihazımdan yanık kokusu ve hafif duman geliyor, ne yapmalıyım?",
+    ":material/warning: Yanık kokusu geliyor": "Cihazımdan yanık kokusu ve hafif duman geliyor, ne yapmalıyım?",
 }
 
 FOLLOWUP_MAP = {
@@ -41,36 +40,21 @@ def _reset_conversation() -> None:
     s.device_memory = DeviceSessionMemory().to_dict()
 
 
-st.title("Bakım Asistanı", icon=":material/build_circle:")
-st.caption("Önce güvenlik, sonra çözüm. Tek adımda güvenli kontrol, sıfır tahmin.")
+st.title("Bakım Rehberi")
+st.caption("Önce güvenlik, sonra çözüm. Fotoğraf, kısa video (≤20 sn) veya birkaç cümleyle sorunu anlatın.")
 
 messages: list[dict] = s.setdefault("messages", [])
 memory = _get_memory()
 manual_count = len(load_manuals())
 
-# Üst 3'lü "UstaGözü Güvenlik Kalkanı" özet şeridi
-shield_grid = st.grid(3)
-device_label = f"{memory.brand or 'Belirsiz'} {memory.model or ''}".strip()
-with shield_grid.cell():
-    with st.container(border=True, height="stretch"):
-        st.caption(":material/devices: **Aktif Cihaz**")
-        st.markdown(f"**{device_label}**")
-        st.caption(memory.device_type or "Model bekleniyor")
-with shield_grid.cell():
-    with st.container(border=True, height="stretch"):
-        st.caption(":material/shield: **Güvenlik Kalkanı**")
-        st.markdown("**5 Kırmızı Çizgi Aktif**")
-        st.caption("AI dışı deterministik denetim")
-with shield_grid.cell():
-    with st.container(border=True, height="stretch"):
-        st.caption(":material/menu_book: **Kılavuz Kapsamı**")
-        st.markdown(f"**{manual_count} Onaylı Bölüm**")
-        st.caption("Gemini + RAG" if gemini_ready() else "Yerel RAG Motoru")
+device_label = f"{memory.brand or 'Cihaz seçilmedi'} {memory.model or ''}".strip()
 
-# Kompakt aksiyon çubuğu
+# Tek satırlık sade durum ve aksiyon çubuğu (kutu kalabalığı olmadan)
 with st.container(horizontal=True, vertical_alignment="center"):
-    st.button("Yeni Görüşme", icon=":material/add:", key="new_chat_btn", on_click=_reset_conversation)
-    if messages and st.button("Oturumu Kaydet", icon=":material/save:", key="save_session_btn"):
+    st.caption(f":material/devices: **{device_label}** · :material/menu_book: {manual_count} onaylı kılavuz bölümü")
+    st.space("stretch")
+    st.button("Yeni görüşme", icon=":material/add:", key="new_chat_btn", on_click=_reset_conversation)
+    if messages and st.button("Kaydet", icon=":material/save:", key="save_session_btn"):
         last_resp = next((m["structured"] for m in reversed(messages) if m["role"] == "assistant" and m.get("structured")), {})
         save(
             "device_sessions",
@@ -82,9 +66,8 @@ with st.container(horizontal=True, vertical_alignment="center"):
             risk_level=last_resp.get("risk_seviyesi", "DÜŞÜK"),
             memory_json=memory.to_dict(),
         )
-        st.toast("Cihaz oturumu kaydedildi.", icon=":material/check_circle:")
+        st.toast("Cihazlarım sayfasına kaydedildi.", icon=":material/check_circle:")
 
-# Sohbet geçmişi
 for msg in messages:
     with st.chat_message(msg["role"]):
         if msg["role"] == "user":
@@ -103,10 +86,9 @@ for msg in messages:
             else:
                 st.markdown(msg["content"])
 
-# Takip önerileri veya başlangıç öneri çipleri
 followup_slot = st.bottom.empty()
 submission = st.chat_input(
-    "Cihazdaki belirtiyi yazın veya fotoğraf/kısa video (≤20 sn) ekleyin...",
+    "Sorunu yazın veya fotoğraf/video ekleyin...",
     accept_file=True,
     file_type=["png", "jpg", "jpeg", "webp", "mp4", "webm", "mov"],
     submit_mode="stop",
@@ -121,12 +103,12 @@ if submission:
     if getattr(submission, "files", None):
         uploaded_file = submission.files[0]
         if not prompt_text:
-            prompt_text = "Eklediğim medya üzerinden cihazı güvenli şekilde değerlendirir misin?"
+            prompt_text = "Eklediğim görüntü üzerinden cihazı değerlendirir misin?"
 
 if not messages and not prompt_text:
     starter_box = st.empty()
     picked = starter_box.pills(
-        "Hızlı başlangıç örnekleri",
+        "Örnek durumlar",
         list(STARTER_SUGGESTIONS.keys()),
         label_visibility="collapsed",
         key="starter_pills",
@@ -189,7 +171,7 @@ if prompt_text:
             )
             s.device_memory = result.memory.to_dict()
             live_status.update(
-                label=f"Değerlendirme tamamlandı ({result.latency_seconds:.2f} sn)",
+                label=f"Hazır ({result.latency_seconds:.2f} sn)",
                 state="complete",
             )
         msg_id = uuid.uuid4().hex
