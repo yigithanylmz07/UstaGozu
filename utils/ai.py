@@ -37,7 +37,7 @@ def consume_ai_quota() -> None:
     if st.session_state.get("demo"):
         return
     if not request("rpc/take_ai_request", "POST", {}):
-        raise Problem("Günlük 10 AI analiz hakkınız doldu. Yerel güvenlik ve kılavuz modunu kullanabilirsiniz.")
+        raise Problem("Günlük 50 AI analiz hakkınız doldu. Yerel güvenlik ve kılavuz modunu kullanabilirsiniz.")
 
 
 def generate_structured_json(

@@ -18,7 +18,7 @@ create table if not exists public.device_sessions (
 create table if not exists public.ai_usage (
     user_id uuid default auth.uid() references auth.users on delete cascade,
     usage_date date,
-    requests int not null check (requests between 1 and 10),
+    requests int not null check (requests between 1 and 50),
     primary key (user_id, usage_date)
 );
 
@@ -44,7 +44,7 @@ begin
     insert into public.ai_usage (user_id, usage_date, requests)
     values (auth.uid(), (now() at time zone 'Europe/Istanbul')::date, 1)
     on conflict (user_id, usage_date) do update
-        set requests = ai_usage.requests + 1 where ai_usage.requests < 10;
+        set requests = ai_usage.requests + 1 where ai_usage.requests < 50;
     return found;
 end $$;
 
