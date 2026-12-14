@@ -1,4 +1,4 @@
-"""CARE-AD ve Ke (2024) yaklaşımlarına dayalı cihaz oturum belleği."""
+"""Cihaz oturum belleği: cihaz türü, marka, model, belirtiler ve denenen adımları takip eder."""
 
 from __future__ import annotations
 

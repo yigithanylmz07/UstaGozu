@@ -48,10 +48,7 @@ def generate_structured_json(
     timeout_ms: int = 35000,
     max_attempts: int = 2,
 ) -> dict[str, Any]:
-    """
-    KondiSofra'daki zaman aşımı ve tek deneme (attempts=1) sorununu gideren
-    sınırlı yeniden denemeli Gemini JSON istemcisi.
-    """
+    """Zaman aşımı kontrollü ve sınırlı yeniden denemeli Gemini JSON istemcisi."""
     key, model = get_gemini_config()
     if not key:
         raise Problem("Gemini API anahtarı tanımlı değil.")

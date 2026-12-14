@@ -41,7 +41,7 @@ def _reset_conversation() -> None:
 
 
 st.title("Bakım Rehberi")
-st.caption("Önce güvenlik, sonra çözüm. Fotoğraf, kısa video (≤20 sn) veya birkaç cümleyle sorunu anlatın.")
+st.caption("Önce güvenlik, sonra çözüm. Fotoğraf, kamera çekimi, kısa video (≤20 sn) veya metinle sorunu anlatın.")
 
 messages: list[dict] = s.setdefault("messages", [])
 memory = _get_memory()
@@ -49,10 +49,19 @@ manual_count = len(load_manuals())
 
 device_label = f"{memory.brand or 'Cihaz seçilmedi'} {memory.model or ''}".strip()
 
-# Tek satırlık sade durum ve aksiyon çubuğu (kutu kalabalığı olmadan)
+# Üst durum ve aksiyon çubuğu (kamera çekimi dahil)
+camera_photo = None
+camera_note = ""
 with st.container(horizontal=True, vertical_alignment="center"):
-    st.caption(f":material/devices: **{device_label}** · :material/menu_book: {manual_count} onaylı kılavuz bölümü")
+    st.caption(f":material/devices: **{device_label}** · :material/menu_book: {manual_count} kılavuz bölümü")
     st.space("stretch")
+    with st.popover("Kamera", icon=":material/photo_camera:"):
+        st.caption("Tarayıcı kamerasından anlık fotoğraf çekin (video için alttaki + simgesinden Kamera/Video seçebilirsiniz).")
+        cam_shot = st.camera_input("Cihaz fotoğrafı çek", key="cam_capture")
+        cam_desc = st.text_input("Kısa belirti notu (isteğe bağlı)", placeholder="Örn. Fiş takılıyken ışık yanmıyor", key="cam_note")
+        if st.button("Fotoğrafı Gönder", type="primary", icon=":material/send:", disabled=cam_shot is None, width="stretch", key="send_cam_btn"):
+            camera_photo = cam_shot
+            camera_note = cam_desc.strip() or "Kameradan çekilen cihaz fotoğrafını değerlendirir misin?"
     st.button("Yeni görüşme", icon=":material/add:", key="new_chat_btn", on_click=_reset_conversation)
     if messages and st.button("Kaydet", icon=":material/save:", key="save_session_btn"):
         last_resp = next((m["structured"] for m in reversed(messages) if m["role"] == "assistant" and m.get("structured")), {})
@@ -88,7 +97,7 @@ for msg in messages:
 
 followup_slot = st.bottom.empty()
 submission = st.chat_input(
-    "Sorunu yazın veya fotoğraf/video ekleyin...",
+    "Sorunu yazın veya galeri/kameradan fotoğraf/video ekleyin...",
     accept_file=True,
     file_type=["png", "jpg", "jpeg", "webp", "mp4", "webm", "mov"],
     submit_mode="stop",
@@ -98,7 +107,10 @@ submission = st.chat_input(
 prompt_text = ""
 uploaded_file = None
 
-if submission:
+if camera_photo is not None:
+    prompt_text = camera_note
+    uploaded_file = camera_photo
+elif submission:
     prompt_text = (submission.text or "").strip()
     if getattr(submission, "files", None):
         uploaded_file = submission.files[0]

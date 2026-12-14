@@ -1,4 +1,4 @@
-"""UstaGözü Onaylı Üretici Kılavuzları — RAG bilgi havuzu ve kapsam sınırları."""
+"""UstaGözü Üretici Kılavuzları — Desteklenen cihaz belgeleri ve bakım sınırları."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ import streamlit as st
 
 from utils.rag import list_supported_devices, load_manuals
 
-st.title("Üretici Kılavuzları")
-st.caption("RAG bilgi tabanında yalnızca aşağıdaki doğrulanmış üretici belgeleri ve güvenlik sınırları yer alır.")
+st.title("Kılavuz Arşivi")
+st.caption("Sistemde yalnızca aşağıda listelenen doğrulanmış üretici belgeleri ve güvenlik sınırları kullanılır.")
 
 supported = list_supported_devices()
 manuals = load_manuals()

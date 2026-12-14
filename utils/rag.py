@@ -1,4 +1,4 @@
-"""Marka/model filtreli ve güvenlik uyarısını koruyan yerel hibrit RAG motoru."""
+"""Marka/model filtreli ve güvenlik uyarısını koruyan yerel kılavuz arama modülü."""
 
 from __future__ import annotations
 
@@ -51,9 +51,9 @@ def retrieve_manual_chunks(
     top_k: int = 3,
 ) -> list[dict]:
     """
-    Almanac [1], Kresevic [2] ve CLEAR [4] ilkelerine uygun RAG arama:
+    Marka ve model filtreli üretici kılavuzu arama:
     1) Doğrulanmış marka/model belirtilmişse havuzu daraltır (yanlış cihaz kılavuzu döndürmez).
-    2) Anahtar kelime + BM25 benzeri kelime frekansı skorlaması uygular.
+    2) Anahtar kelime ve terim frekansı skorlaması uygular.
     3) Güvenlik uyarısını parça ile birlikte taşır.
     """
     manuals = load_manuals()
@@ -64,7 +64,7 @@ def retrieve_manual_chunks(
     m_fold = fold_ascii_tr(model)
     d_fold = fold_ascii_tr(device_type)
 
-    # Cihaz türü, marka veya model hiç bilinmiyorsa rastgele bir cihaz kılavuzu getirme (MAC 2025 / Zhang 2024)
+    # Cihaz türü, marka veya model hiç bilinmiyorsa rastgele bir cihaz kılavuzu getirme
     if not (b_fold or m_fold or d_fold):
         return []
 
@@ -125,7 +125,7 @@ def retrieve_manual_chunks(
         kw_folded = [fold_ascii_tr(k) for k in doc.get("keywords", [])]
         q_folded = fold_ascii_tr(query)
 
-        # Doğrudan anahtar kelime öbeği bonusu (CLEAR kavram eşleşmesi)
+        # Doğrudan anahtar kelime öbeği bonusu
         for kw in kw_folded:
             if kw and kw in q_folded:
                 score += 3.5

@@ -1,9 +1,9 @@
 """
-UstaGözü Çoklu Ajan Mimarisi (Han Teknik Literatür Raporu Bölüm 6):
-1. Koordinatör (Coordinator)
-2. Bilgi Getirme (Retriever / RAG)
-3. Yanıt Üretme (Responder)
-4. Güvenlik Denetleme (Auditor)
+UstaGözü Güvenli Cihaz Bakım Değerlendirme Akışı:
+1. Koordinatör (Ön güvenlik ve oturum belleği)
+2. Kılavuz Arama (Marka/model filtreli belge eşleştirme)
+3. Yanıt Üretme (Yapılandırılmış tek adım)
+4. Güvenlik Denetleme (Kod tabanlı son kontrol)
 """
 
 from __future__ import annotations
@@ -98,7 +98,7 @@ def _local_rule_responder(
     pre_safety: SafetyDecision,
     media: PreparedMedia | None = None,
 ) -> dict[str, Any]:
-    """API anahtarı olmayan veya demo modunda çalışan deterministik + RAG yerel yanıt motoru."""
+    """Çevrimdışı veya misafir oturumunda çalışan kılavuz ve kural tabanlı yanıt motoru."""
     if not pre_safety.allowed:
         return {
             "durum": "servis",
@@ -194,7 +194,7 @@ def run_agent_pipeline(
     media: PreparedMedia | None = None,
     use_llm: bool = True,
 ) -> AgentPipelineResult:
-    """4 rollü güvenli cihaz bakım ajan akışını çalıştırır."""
+    """4 aşamalı güvenli cihaz bakım değerlendirme akışını çalıştırır."""
     started = time.perf_counter()
     steps: list[AgentStepLog] = []
     llm_calls = 0
@@ -232,7 +232,7 @@ def run_agent_pipeline(
             retrieved_chunks=[],
         )
 
-    # 2. BİLGİ GETİRME (RAG): Marka/model filtreli kılavuz arama
+    # 2. KILAVUZ ARAMA: Marka/model filtreli belge kontrolü
     chunks = retrieve_manual_chunks(
         query=message + " " + memory.summary_text(),
         brand=memory.brand,
@@ -244,7 +244,7 @@ def run_agent_pipeline(
         rag_detail = ", ".join(f"{c['doc_title']} (s.{c['page']})" for c in chunks)
     else:
         rag_detail = "Eşleşen onaylı üretici kılavuzu bulunamadı."
-    steps.append(AgentStepLog(role="Bilgi Getirme", label="Kılavuz Arama (RAG)", detail=rag_detail))
+    steps.append(AgentStepLog(role="Kılavuz Arama", label="Üretici Belge Kontrolü", detail=rag_detail))
 
     # 3. YANIT ÜRETME: Gemini varsa LLM, yoksa yerel kılavuz motoru
     raw_response: dict[str, Any]
@@ -285,7 +285,7 @@ def run_agent_pipeline(
         llm_calls += 1
         used_llm = True
         raw_response["kaynaklar"] = _format_sources(chunks, raw_response.get("kaynak_id", ""))
-        steps.append(AgentStepLog(role="Yanıt Üretme", label="Gemini Ajan Yanıtı", detail=f"Durum: {raw_response.get('durum')}"))
+        steps.append(AgentStepLog(role="Yanıt Üretme", label="Kılavuzlu Yanıt", detail=f"Durum: {raw_response.get('durum')}"))
     else:
         raw_response = _local_rule_responder(message, memory, chunks, pre_safety, media)
         steps.append(AgentStepLog(role="Yanıt Üretme", label="Yerel Kılavuz Yanıtı", detail=f"Durum: {raw_response.get('durum')}"))
@@ -299,7 +299,7 @@ def run_agent_pipeline(
     # 4. GÜVENLİK DENETLEME: Bağımsız kod tabanlı denetim + en fazla 1 düzeltme
     audit = audit_post_safety(raw_response, pre_safety, chunks)
     if not audit.passed and can_call_llm and not audit.override_to_service:
-        # 1 kez düzeltme denemesi (Literatür Bölüm 6: bitmeyen ajan konuşması yok, tek düzeltme)
+        # En fazla 1 kez düzeltme denemesi yapılır
         fix_prompt = (
             f"Önceki yanıt şu güvenlik/kaynak denetiminden geçemedi: {', '.join(audit.reasons)}.\n"
             f"Kullanıcı mesajı: {message}\n"

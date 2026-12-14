@@ -1,4 +1,4 @@
-"""Yapay zekâdan bağımsız, kod tabanlı risk sınıflandırma ve güvenlik denetimi (CDR-Agent yaklaşımı)."""
+"""Kod tabanlı risk sınıflandırma ve güvenlik denetimi kuralları."""
 
 from __future__ import annotations
 
@@ -247,7 +247,7 @@ def audit_post_safety(
     if durum == "kontrol" and not guvenlik:
         reasons.append("Bakım adımı önerilirken güvenlik koşulu belirtilmedi.")
 
-    # Kaynak uydurma kontrolü: yanıt bir kaynak döndürdüyse, RAG havuzundaki belgelerle eşleşmeli
+    # Kaynak uydurma kontrolü: yanıt bir kaynak döndürdüyse, getirilen kılavuz belgeleriyle eşleşmeli
     claimed_sources = response.get("kaynaklar") or []
     if claimed_sources and retrieved_chunks:
         valid_ids = {c.get("id") for c in retrieved_chunks}

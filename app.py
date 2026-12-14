@@ -179,7 +179,7 @@ if state.get("demo") or ("token" in state and db):
         st.markdown("### UstaGözü")
         st.caption("Önce güvenlik, sonra çözüm.")
         if state.get("demo"):
-            st.badge("Misafir oturumu", icon=":material/person:", color="orange")
+            st.badge("Misafir oturumu", icon=":material/person:", color="blue")
         st.space("small")
         st.button("Çıkış yap", key="logout", icon=":material/logout:", on_click=logout, width="stretch")
 

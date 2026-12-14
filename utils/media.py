@@ -9,8 +9,8 @@ from typing import Any
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-MAX_MEDIA_BYTES = 12 * 1024 * 1024  # Literatür raporu: <= 12 MB
-MAX_VIDEO_SECONDS = 20.0            # Literatür raporu: <= 20 sn
+MAX_MEDIA_BYTES = 12 * 1024 * 1024  # En fazla 12 MB medya dosyası
+MAX_VIDEO_SECONDS = 20.0            # En fazla 20 saniye video süresi
 MAX_IMAGE_EDGE = 1280               # Gemini gecikme ve zaman aşımını önlemek için optimize boyut
 IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp"}
 VIDEO_TYPES = {"video/mp4", "video/webm", "video/quicktime"}
