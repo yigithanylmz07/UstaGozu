@@ -1,15 +1,13 @@
 # CHANGELOG.md — Değişiklik Günlüğü
 
-## [0.2.0] - 2026-12-14 (KondiSofra → UstaGözü Dönüşümü)
-### Eklenenler
-- `utils/safety.py`: Elektrik, yangın/duman, gaz kaçağı, hasarlı batarya ve yüksek voltajlı iç aksam kuralları + model sonrası denetim (`audit_post_safety`).
-- `utils/rag.py` & `data/manuals/manuals.json`: Üretici kılavuzu parçaları (Dyson V11/V8, Bosch WGA142X0TR/SMS46IW04T, Arçelik Atria, DeLonghi ECAM22.110, Genel Adaptör/Mikrodalga) ve marka/model filtreli arama.
-- `utils/media.py`: Pillow ile EXIF/boyut optimizasyonu ve ≤12 MB / ≤20 sn video doğrulama.
-- `utils/session_memory.py`: Cihaz, belirti, denenen adım ve kullanıcı düzeltmesi oturum belleği.
-- `utils/agents.py`: Koordinatör, Bilgi Getirme, Yanıt Üretme ve Güvenlik Denetleme ajan akışı.
-- `app_pages/{asistan,cihazlarim,kilavuzlar}.py` ve `tests/{test_safety_rag_media,test_literature_eval,test_app_ui}.py`.
+## [1.0.0] - 2026-12-23 (Değerlendirme Düzeltmeleri ve Final Teslim)
+### Güvenlik ve Bilgi Tabanı
+- `utils/safety.py`: `CRIT_CARBON_MONOXIDE` (112/187 yönlendirmesi) ve `HIGH_STRUCTURAL_THERMAL` (çatlak ısı camı) kuralları eklendi; yangın/ark/batarya/elektrik kalıpları genişletildi; `audit_post_safety` içine kullanıcı mesajıyla çelişki kontrolü eklendi.
+- `data/manuals/manuals.json` & `data/manuals/SOURCES.md`: Doğrulanmamış sayfa numaraları kaldırıldı; resmi destek özeti ve genel güvenlik bilgisi açıkça ayrıldı; mikrodalga döner tabak bakımı güvenli kullanıcı adımı olarak ayrıldı.
+- `utils/rag.py`: Cihaz türü havuzda yoksa boş dönüş ve belirti eşiği (`min_score = 3.0`) eklendi.
 
-### Değiştirilenler / Kaldırılanlar
-- `utils/ai.py`: `attempts=1` kaynaklı hata/timeout sorunu sınırlı retry ve artırılmış zaman aşımı ile giderildi; kota düşümü etkileşim başına 1'e indirildi.
-- `.streamlit/config.toml`: Koyu lacivert, turuncu, beyaz, gri ve yeşil/sarı/kırmızı güvenlik paleti uygulandı.
-- Tüm yemek, tarif, kalori ve antrenman dosya/referansları kaldırıldı.
+### Değerlendirme, Model ve Dokümantasyon
+- `utils/ai.py`: `gemini-2.5-flash` 404 hatası nedeniyle varsayılan model `gemini-3.5-flash-lite` olarak güncellendi.
+- `tests/eval_dataset.json` & `scripts/run_evaluation.py`: 72 dengeli senaryo ve canlı Gemini karşılaştırmalı ölçüm eklendi (`19/19` pytest geçti).
+- `FINAL_RAPOR.md` oluşturuldu; `README.md`, `ARCHITECTURE.md`, `HANDOVER.md`, `AGENTS.md`, `TEST_REPORT.md` güncellendi ve yerel dosya yolları temizlendi.
+- `app.py`: Görünür prototip ve güvenlik uyarısı eklendi.

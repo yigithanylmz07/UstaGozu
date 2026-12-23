@@ -133,7 +133,14 @@ def login_screen() -> None:
     st.title("UstaGözü")
     st.markdown(
         "**Önce güvenlik, sonra çözüm.** Evdeki cihazınızda bir sorun mu var? "
-        "Üretici kılavuzundan güvenli ilk adımı gösterelim; riskli bir durum varsa baştan uyaralım."
+        "Güvenli ilk adımı gösterelim; riskli bir durum varsa baştan uyaralım."
+    )
+    st.warning(
+        "Bu uygulama BST207-209 Proje dersi kapsamında geliştirilen bir öğrenci prototipidir. "
+        "Verilen yanıtlar kesin arıza teşhisi veya yetkili teknik servis yerine geçmez; duman, gaz kokusu, "
+        "karbonmonoksit veya elektrik kaçağı şüphesinde cihaza dokunmadan 112 / 187 / yetkili servise başvurun.",
+        title="Prototip ve Güvenlik Uyarısı",
+        icon=":material/info:",
     )
     st.space("small")
 

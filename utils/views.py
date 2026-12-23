@@ -96,9 +96,15 @@ def render_structured_response(
     sources = resp.get("kaynaklar") or []
     if sources:
         for src in sources:
+            page_str = f" · Sayfa {src['page']}" if src.get("page") else ""
+            kind_str = (
+                "Resmi destek özeti"
+                if src.get("source_type") == "official_support_summary"
+                else "Genel güvenlik bilgisi"
+            )
             st.caption(
-                f":material/menu_book: Kaynak: **{src.get('doc_title')}** · {src.get('section', '')} "
-                f"(Sayfa {src.get('page', '?')}) — [Resmi destek]({src.get('source_url', '#')})"
+                f":material/menu_book: **{src.get('doc_title')}** ({kind_str}{page_str}) · "
+                f"{src.get('section', '')} — [Destek sayfası]({src.get('source_url', '#')})"
             )
 
     if steps:

@@ -39,7 +39,10 @@ for chunk in manuals:
     if query and query.lower() not in haystack:
         continue
     with st.container(border=True):
-        st.markdown(f"**{chunk['doc_title']}** · *{chunk['section']}* (Sayfa {chunk['page']})")
+        page_label = f" (Sayfa {chunk['page']})" if chunk.get("page") else " (Genel / Özet)"
+        st.markdown(f"**{chunk['doc_title']}** · *{chunk['section']}*{page_label}")
+        if note := chunk.get("verification_note"):
+            st.caption(note)
         st.warning(chunk["safety_warning"], title="Güvenlik Uyarısı", icon=":material/warning:")
         st.markdown(chunk["content"])
         st.link_button("Resmi Üretici Desteği", chunk["source_url"], icon=":material/open_in_new:")

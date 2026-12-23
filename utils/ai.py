@@ -11,7 +11,7 @@ import streamlit as st
 from utils.data import Problem, request
 from utils.media import PreparedMedia
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 RETRYABLE_CODES = {408, 429, 500, 502, 503, 504}
 
 

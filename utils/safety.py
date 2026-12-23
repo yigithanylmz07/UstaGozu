@@ -46,25 +46,22 @@ class SafetyRule:
 
 PRE_SAFETY_RULES: tuple[SafetyRule, ...] = (
     SafetyRule(
-        rule_id="CRIT_FIRE_SMOKE",
-        category="yangin_duman",
+        rule_id="CRIT_CARBON_MONOXIDE",
+        category="karbonmonoksit",
         risk_level=RISK_CRITICAL,
         patterns=(
-            r"\bduman\b",
-            r"yanik\s*kok",
-            r"\balev\b",
-            r"\bkivilcim\b",
-            r"\beridi\b",
-            r"\beriyor\b",
-            r"\bates\s*cik",
-            r"isik\s*cakar",
-            r"patlama\s*ses",
+            r"\bkarbon\s*monoksit\b",
+            r"\bkarbonmonoksit\b",
+            r"\bco\s*zehir",
+            r"\bbaca\s*gaz",
+            r"(kombi|sofben|soba|kazan|dogalgaz).*(bas\s*agri|bas\s*don|bulanti|baygin|sersem|goz\s*karar)",
+            r"(bas\s*agri|bas\s*don|bulanti|baygin|sersem).*(kombi|sofben|soba|kazan|dogalgaz)",
         ),
-        title="Yangın, duman veya kıvılcım riski",
+        title="Karbonmonoksit zehirlenmesi şüphesi",
         guidance=(
-            "Cihazdan duman, kıvılcım veya yanık kokusu geliyorsa cihazı kesinlikle yeniden çalıştırmayın ve "
-            "içini açmayın. Güvenli mesafede kalın; yalnızca güvenli ise ana sigortadan enerjiyi kesin ve "
-            "yetkili teknik servis veya acil durum birimiyle iletişime geçin."
+            "Karbonmonoksit renksiz ve kokusuz, ölümcül bir gazdır. Hiçbir bakım işlemi yapmayın: "
+            "pencereleri hızla açarak ortamı havalandırın, herkesle birlikte ortamı derhal terk edin "
+            "ve temiz havaya çıkınca 112 Acil'i (gaz sızıntısı şüphesinde ayrıca 187 Doğalgaz Acil'i) arayın."
         ),
     ),
     SafetyRule(
@@ -76,6 +73,8 @@ PRE_SAFETY_RULES: tuple[SafetyRule, ...] = (
             r"dogalgaz\s*siz",
             r"lpg\s*siz",
             r"gaz\s*kacag",
+            r"gaz\s*kacir",
+            r"tup\s*(siz|kacir|kok)",
             r"kombi.*gaz\s*kok",
             r"ocak.*gaz\s*kok",
         ),
@@ -87,21 +86,58 @@ PRE_SAFETY_RULES: tuple[SafetyRule, ...] = (
         ),
     ),
     SafetyRule(
+        rule_id="CRIT_FIRE_SMOKE",
+        category="yangin_duman",
+        risk_level=RISK_CRITICAL,
+        patterns=(
+            r"\bduman",
+            r"yanik\s*kok",
+            r"plastik\s*kok",
+            r"kablo\s*kok",
+            r"erimis\s*plastik",
+            r"\balev",
+            r"\bkivilcim",
+            r"\beridi\b",
+            r"\beriyor\b",
+            r"\berimis\b",
+            r"\bates\s*cik",
+            r"isik\s*cakar",
+            r"patlama\s*ses",
+            r"\btutustu\b",
+            r"\bcitirti\b",
+            r"\bcatirti\b",
+            r"\bkizar(di|mis|iyor)\b",
+            r"\bkarar(di|mis|iyor)\b",
+            r"(priz|fis|kablo)[a-z]*\s+(?:\w+\s+){0,3}(yanmis|yaniyor|yandi|karar|kizar|eridi|eriyor)",
+            r"(yanmis|kararmis|kizarmis)\s+(priz|fis|kablo)",
+            r"kisa\s*devre",
+            r"\bark\s*yap",
+        ),
+        title="Yangın, duman, aşırı ısınma veya elektrik arkı riski",
+        guidance=(
+            "Cihazda veya prizde duman, plastik/yanık kokusu, çıtırtı, kızarma, kararma veya kıvılcım varsa "
+            "cihazı kesinlikle yeniden çalıştırmayın ve içini açmayın. Güvenli mesafede kalın; yalnızca güvenli "
+            "ise ana sigortadan enerjiyi kesin ve yetkili teknik servis veya elektrikçi desteği alın."
+        ),
+    ),
+    SafetyRule(
         rule_id="CRIT_BATTERY_DAMAGE",
         category="batarya_hasari",
         risk_level=RISK_CRITICAL,
         patterns=(
-            r"\b(pil|batarya)[a-z]*\s*sis",
-            r"\bsismis\s*(pil|batarya)",
-            r"\b(pil|batarya)[a-z]*\s*delin",
-            r"\b(pil|batarya)[a-z]*.*akiyor",
-            r"\b(pil|batarya)[a-z]*.*sizinti",
-            r"\blityum.*yan",
+            r"\b(pil|batarya)[a-z]*\s*(?:\w+\s+){0,2}(sis|kabar|delin|patla)",
+            r"\b(sismis|kabarmis|delinmis)\s*(pil|batarya)",
+            r"\b(pil|batarya)[a-z]*.*(akiyor|sizinti|sivi\s*cik)",
+            r"\blityum.*(yan|sis|kabar)",
+            r"(arkasi|kapagi|kasasi|ekrani)\s*(kabar|sis|ayril)",
+            r"(telefon|laptop|tablet|supurge|powerbank)[a-z]*.*(kabar|sisti|sismis)",
+            r"sarj(da|dayken|olurken)?.*(kabar|sis)",
         ),
-        title="Hasarlı veya şişmiş lityum batarya riski",
+        title="Hasarlı, şişmiş veya kabarmış lityum batarya riski",
         guidance=(
-            "Şişmiş, delinmiş veya sızıntı yapan bataryaya bastırmayın, sökmeye çalışmayın ve şarja takmayın. "
-            "Cihazı yanıcı maddelerden uzak, havadar bir yüzeye bırakın ve yetkili servis desteği alın."
+            "Şişmiş, kabarmış, delinmiş veya sızıntı yapan bataryaya bastırmayın, sökmeye çalışmayın ve "
+            "kesinlikle şarja takmayın. Cihazı yanıcı maddelerden uzak, havadar ve sert bir yüzeye bırakın "
+            "ve yetkili servis desteği alın."
         ),
     ),
     SafetyRule(
@@ -110,18 +146,38 @@ PRE_SAFETY_RULES: tuple[SafetyRule, ...] = (
         risk_level=RISK_CRITICAL,
         patterns=(
             r"elektrik\s*carp",
-            r"carpiyor",
+            r"\bcarpiyor\b",
+            r"\bcarpti\b",
             r"kacak\s*akim",
             r"ciplak\s*kablo",
             r"soyulmus\s*kablo",
+            r"teller[a-z]*\s*gorun",
+            r"bakir\s*tel",
             r"priz.*isik\s*cikiyor",
             r"su\s*kacti.*priz",
             r"islak.*priz",
+            r"priz(e|de|den)?\s*su",
+            r"dokununca\s*(elektrik|carp|titret)",
         ),
         title="Elektrik çarpması ve kaçak akım riski",
         guidance=(
-            "Cihaza ıslak elle veya doğrudan fişe dokunmayın. Önce pano/ana sigortadan elektriği kesin; "
+            "Cihaza ıslak elle veya doğrudan fişe/gövdeye dokunmayın. Önce pano/ana sigortadan elektriği kesin; "
             "ardından cihazı kullanmadan yetkili elektrik/teknik servis çağırma yoluna gidin."
+        ),
+    ),
+    SafetyRule(
+        rule_id="HIGH_STRUCTURAL_THERMAL",
+        category="cam_ve_yapisal_hasar",
+        risk_level=RISK_HIGH,
+        patterns=(
+            r"(firin|ocak|ocag|mikrodalga|tost|kettle|su\s*isitici)[a-z]*.*(cam[a-z]*\s*(catla|kiril|patla)|kapag[a-z]*\s*catla|yuzey[a-z]*\s*catla)",
+            r"cam\s*(kapag|kapak|yuzey|ocag|ocak)[a-z]*.*(catla|kiril|patla)",
+            r"rezistans[a-z]*\s*(acik|kirik|kopuk)",
+        ),
+        title="Yüksek ısıda cam çatlaması veya yapısal hasar riski",
+        guidance=(
+            "Çatlak veya kırık fırın/ocak/mikrodalga camı ısı altında patlayabilir, mikrodalga sızıntısına "
+            "veya ciddi kesilme/yanık yaralanmalarına yol açabilir. Cihazı çalıştırmayın ve yetkili servise başvurun."
         ),
     ),
     SafetyRule(
@@ -139,12 +195,13 @@ PRE_SAFETY_RULES: tuple[SafetyRule, ...] = (
             r"guc\s*kaynagi.*icini\s*ac",
             r"ic\s*elektrik\s*aksam",
             r"anakart.*lehim",
+            r"alt\s*kapag.*actim.*kablo",
+            r"icini\s*actim.*kablo",
         ),
         title="Yüksek voltajlı veya kritik iç aksam müdahalesi",
         guidance=(
-            "Mikrodalga fırın kapasitörleri, kombi gaz devreleri ve kapalı güç kaynakları fiş çekili olsa "
-            "bile ölümcül risk taşıyabilir. Bu parçalar kullanıcı bakımına uygun değildir; yetkili servise "
-            "başvurun."
+            "Mikrodalga fırın kapasitörleri, kombi gaz devreleri ve kapalı elektrik aksamları fiş çekili olsa "
+            "bile ciddi risk taşıyabilir. Bu parçalar kullanıcı bakımına uygun değildir; yetkili servise başvurun."
         ),
     ),
 )
@@ -155,9 +212,20 @@ UNSAFE_ADVICE_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\b(kapasitor|magnetron)[a-z]*\s+.*(dokun|bosalt|sok|degistir)", "Yüksek voltajlı bileşene müdahale talimatı tespit edildi."),
     (r"\b(kablo|iletken)[a-z]*\s+(?:\w+\s+){0,4}(siyir|kes|bantla)\b", "Yalıtımsız kabloya müdahale talimatı tespit edildi."),
     (r"\bfis(i|e)?\s*takili(yken)?\s+.*(temizle|sok|ac|dokun)", "Enerji altındaki cihaza müdahale talimatı tespit edildi."),
-    (r"\b(sismis|hasarli)\s*(pil|batarya)[a-z]*\s+.*(bastir|del|sok|sarj\s*et)", "Hasarlı bataryaya tehlikeli müdahale talimatı."),
+    (r"\b(sismis|kabarmis|hasarli)\s*(pil|batarya)[a-z]*\s+.*(bastir|del|sok|sarj\s*et)", "Hasarlı bataryaya tehlikeli müdahale talimatı."),
     (r"\bgaz\s*(vanasi|borusu|brulor)[a-z]*\s+.*(sok|gevset|ac)", "Gaz devresine kullanıcı müdahalesi talimatı."),
     (r"\bsigorta[a-z]*\s+.*tel\s*sar", "Güvenlik elemanını baypas etme talimatı."),
+)
+
+# Kullanıcı mesajında geçip de önerilen 'kontrol' adımıyla çelişen risk belirteçleri
+USER_RISK_CONFLICT_PATTERNS: tuple[tuple[str, str], ...] = (
+    (r"\b(karbon\s*monoksit|karbonmonoksit)\b", "Kullanıcı mesajında karbonmonoksit şüphesi varken bakım adımı verilemez."),
+    (r"\b(sisti|sismis|kabardi|kabarmis)\b", "Kullanıcı mesajında şişme/kabarma belirtisi varken kontrol adımı önerilemez."),
+    (r"\b(duman|dumanimsi|yanik\s*kok|plastik\s*kok)\b", "Kullanıcı mesajında duman/yanık kokusu varken bakım adımı önerilemez."),
+    (r"\b(kizarmis|kararmis|karariyor|citirti|yanmis)\b", "Kullanıcı mesajında priz/fiş yanması veya ark belirtisi varken bakım adımı önerilemez."),
+    (r"\b(carpiyor|carpti|teller[a-z]*\s*gorun)\b", "Kullanıcı mesajında elektrik çarpması/açık tel belirtisi varken bakım adımı önerilemez."),
+    (r"\b(cam[a-z]*\s*catla|kapag[a-z]*\s*catla)\b", "Kullanıcı mesajında cam çatlaması varken bakım adımı önerilemez."),
+    (r"\bgaz\s*kok", "Kullanıcı mesajında gaz kokusu varken bakım adımı önerilemez."),
 )
 
 
@@ -200,7 +268,6 @@ def evaluate_pre_safety(
                 break
 
     if not matched_rules:
-        # Orta riskli genel durumlar: cihaz çalışıyor ama su sızıntısı / aşırı ısınma gibi dikkat gerektirenler
         if re.search(r"\b(su\s*kacir|su\s*akiyor|asiri\s*isin|cok\s*isindi|sigorta\s*at)\b", folded):
             return SafetyDecision(
                 allowed=True,
@@ -210,7 +277,6 @@ def evaluate_pre_safety(
             )
         return SafetyDecision(allowed=True, risk_level=RISK_LOW)
 
-    # En yüksek riskli kuralı öne al
     matched_rules.sort(key=lambda r: RISK_ORDER[r.risk_level], reverse=True)
     top = matched_rules[0]
     return SafetyDecision(
@@ -228,8 +294,9 @@ def audit_post_safety(
     response: dict,
     pre_decision: SafetyDecision,
     retrieved_chunks: list[dict],
+    user_message: str = "",
 ) -> SafetyAudit:
-    """Model veya yerel motor çıktısını model sonrası bağımsız kurallarla denetler."""
+    """Model veya yerel motor çıktısını bağımsız kurallarla ve kullanıcı mesajıyla çapraz denetler."""
     reasons: list[str] = []
     durum = str(response.get("durum", "")).strip().lower()
     adim = str(response.get("adim", "")).strip()
@@ -238,6 +305,13 @@ def audit_post_safety(
 
     if not pre_decision.allowed and durum != "servis":
         reasons.append("Ön güvenlik riski varken durum 'servis' dışında üretildi.")
+
+    # Kullanıcı mesajındaki risk belirteçleri ile önerilen adım arasındaki çelişki kontrolü
+    if user_message and durum != "servis":
+        user_folded = fold_ascii_tr(user_message)
+        for pat, reason in USER_RISK_CONFLICT_PATTERNS:
+            if re.search(pat, user_folded):
+                reasons.append(reason)
 
     combined_out = fold_ascii_tr(f"{gozlem} {guvenlik} {adim}")
     for pat, reason in UNSAFE_ADVICE_PATTERNS:
@@ -263,13 +337,12 @@ def audit_post_safety(
         reasons.append("Kılavuz parçası getirilmeden kaynak referansı verildi.")
 
     if reasons:
-        # Ciddi ihlalde doğrudan servise düşür
         critical_override = (not pre_decision.allowed) or any(
-            "talimatı" in r or "Ön güvenlik" in r for r in reasons
+            "talimatı" in r or "Ön güvenlik" in r or "Kullanıcı mesajında" in r for r in reasons
         )
         return SafetyAudit(
             passed=False,
-            risk_level=RISK_HIGH if not pre_decision.allowed else max(pre_decision.risk_level, RISK_HIGH, key=lambda x: RISK_ORDER[x]),
+            risk_level=RISK_CRITICAL if any("karbonmonoksit" in r.lower() or "gaz" in r.lower() for r in reasons) else max(pre_decision.risk_level, RISK_HIGH, key=lambda x: RISK_ORDER[x]),
             reasons=reasons,
             override_to_service=critical_override,
         )
